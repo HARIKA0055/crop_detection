@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriLens AI - Plant Diagnostics</title>
+    <meta name="description"
+        content="Expert Agricultural AI System for detecting crop diseases and providing actionable farming recommendations.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Background Elements for Glassmorphism effect -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+
+    <main class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-container">
+                <i data-lucide="leaf" class="logo-icon"></i>
+                <div>
+                    <h1>AgriLens AI</h1>
+                    <p class="subtitle">Smart Farming Diagnostic Assistant</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Input Section -->
+        <section id="input-section" class="card fade-in">
+            <div class="input-tabs">
+                <button class="tab-btn active" data-tab="upload"><i data-lucide="upload-cloud"></i> Upload
+                    Image</button>
+                <button class="tab-btn" data-tab="camera"><i data-lucide="camera"></i> Live Camera</button>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="tab-content active" id="upload-area">
+                <div class="drop-zone" id="drop-zone">
+                    <i data-lucide="image" class="drop-icon"></i>
+                    <h3>Drag & Drop your leaf image here</h3>
+                    <p>or</p>
+                    <label class="btn-primary">
+                        Browse Files
+                        <input type="file" id="file-upload" accept="image/*" hidden>
+                    </label>
+                    <span class="file-hint">Clear, focused image of the affected leaf</span>
+                </div>
+            </div>
+
+            <!-- Camera Area -->
+            <div class="tab-content" id="camera-area" style="display: none;">
+                <div class="video-container">
+                    <video id="video-feed" autoplay playsinline></video>
+                    <div class="camera-overlay">
+                        <div class="focus-frame"></div>
+                    </div>
+                </div>
+                <div class="camera-controls">
+                    <button class="btn-primary" id="capture-btn"><i data-lucide="aperture"></i> Capture Photo</button>
+                    <p class="file-hint">Ensure the leaf is well-lit and centered in the frame.</p>
+                </div>
+            </div>
+
+            <!-- Image Preview -->
+            <div class="preview-area" id="preview-area" style="display: none;">
+                <div class="image-wrapper">
+                    <img id="image-preview" src="" alt="Selected leaf">
+                    <button class="btn-icon btn-reset" id="reset-btn" title="Remove image">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="action-bar">
+                    <button class="btn-primary btn-large btn-glow" id="analyze-btn">
+                        <i data-lucide="sparkles"></i> Analyze Crop
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <section id="loading-section" class="card glass-panel" style="display: none;">
+            <div class="loader-container">
+                <div class="spinner"></div>
+                <h3 class="pulsate">AI is scanning your leaf...</h3>
+                <p class="text-muted" id="loading-text">Identifying crop and checking for stress patterns</p>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-section" style="display: none;" class="fade-in">
+            <div class="results-header">
+                <h2>Diagnostic Report</h2>
+                <button class="btn-secondary btn-small" id="new-scan-btn"><i data-lucide="refresh-cw"></i> New
+                    Scan</button>
+            </div>
+
+            <div class="report-grid">
+
+                <!-- 1. Crop ID & 3. Confidence -->
+                <div class="card glass-panel highlight-card">
+                    <div class="section-title">
+                        <div class="icon-circle primary"><i data-lucide="sprout"></i></div>
+                        <h3>1. Crop Identification</h3>
+                    </div>
+                    <div class="data-row">
+                        <span class="label">Detected Crop:</span>
+                        <strong class="value text-large text-primary" id="res-crop-name">Tomato</strong>
+                    </div>
+                    <div class="data-row">
+                        <span class="label">Growth Stage:</span>
+                        <span class="value" id="res-growth-stage">Vegetative</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="section-title small-mt">
+                        <div class="icon-circle blue"><i data-lucide="brain-circuit"></i></div>
+                        <h3>3. AI Confidence</h3>
+                    </div>
+                    <div class="data-row">
+                        <span class="label">Score:</span>
+                        <strong class="value text-large text-blue" id="res-confidence">96%</strong>
+                    </div>
+                    <p class="explanation-text" id="res-conf-reason">High confidence due to strong visual patterns in
+                        leaf texture and color.</p>
+                </div>
+
+                <!-- 2. Detected Problem & 4. Severity -->
+                <div class="card glass-panel alert-card">
+                    <div class="section-title">
+                        <div class="icon-circle danger"><i data-lucide="bug"></i></div>
+                        <h3>2. Detected Problem</h3>
+                    </div>
+                    <div class="data-row">
+                        <span class="label">Primary Issue:</span>
+                        <strong class="value text-large text-danger" id="res-primary-issue">Early Blight (Fungal
+                            Disease)</strong>
+                    </div>
+                    <div class="indicators">
+                        <span class="label">Secondary Indicators:</span>
+                        <ul class="tag-list" id="res-indicators">
+                            <li>Brown spots with concentric rings</li>
+                            <li>Lower leaves turning yellow</li>
+                        </ul>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="section-title small-mt">
+                        <div class="icon-circle warning"><i data-lucide="alert-triangle"></i></div>
+                        <h3>4. Severity Level</h3>
+                    </div>
+                    <div class="data-badge critical" id="res-severity-badge">High</div>
+                    <p class="explanation-text" id="res-severity-reason">Rapid spread noticed across multiple leaf veins
+                        indicating aggressive fungal growth.</p>
+                </div>
+            </div>
+
+            <!-- 5 & 6. Timeline and Yield Impact -->
+            <div class="card glass-panel timeline-card mt-gutter">
+                <div class="severity-banner warning-banner" id="warning-banner">
+                    <i data-lucide="shield-alert"></i>
+                    <div>
+                        <strong>⚠️ Urgent Action Needed:</strong> Delaying treatment will result in immediate crop loss.
+                    </div>
+                </div>
+
+                <div class="split-col">
+                    <div class="col">
+                        <div class="section-title">
+                            <div class="icon-circle orange"><i data-lucide="clock"></i></div>
+                            <h3>5. Time to Crop Damage</h3>
+                        </div>
+                        <div class="timeline-stats">
+                            <div class="stat-box">
+                                <span class="stat-label">Time to Yield Impact</span>
+                                <strong class="stat-value text-orange" id="res-time-impact">3–5 Days</strong>
+                            </div>
+                            <div class="stat-box error-box">
+                                <span class="stat-label">Crop Collapse (If ignored)</span>
+                                <strong class="stat-value text-danger" id="res-collapse-time">Within 2 Weeks</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="section-title">
+                            <div class="icon-circle success"><i data-lucide="trending-up"></i></div>
+                            <h3>6. Expected Yield Stability</h3>
+                        </div>
+                        <div class="timeline-stats">
+                            <div class="stat-box success-box">
+                                <span class="stat-label">Yield if treated today</span>
+                                <strong class="stat-value text-success" id="res-yield-treated">85–90% Saved</strong>
+                            </div>
+                            <div class="stat-box error-box">
+                                <span class="stat-label">Yield if ignored</span>
+                                <strong class="stat-value text-danger" id="res-yield-ignored">40–60% Loss</strong>
+                            </div>
+                        </div>
+                        <p class="explanation-text">Acting early protects your harvest and income. Fungal diseases
+                            spread rapidly but can be stopped if treated before they reach the fruit.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-grid mt-gutter">
+                <!-- 7. Recommended Solutions -->
+                <div class="card glass-panel action-card">
+                    <div class="section-title">
+                        <div class="icon-circle success"><i data-lucide="check-square"></i></div>
+                        <h3>7. Actionable Solutions</h3>
+                    </div>
+                    <ul class="step-list" id="res-solutions">
+                        <li><i data-lucide="check"></i> <strong>Remove infected leaves:</strong> Immediately pluck and
+                            burn heavily spotted leaves to stop the spread.</li>
+                        <li><i data-lucide="check"></i> <strong>Improve airflow:</strong> Prune lower branches to let
+                            sunlight and air dry the soil and lower stems.</li>
+                        <li><i data-lucide="check"></i> <strong>Adjust watering:</strong> Water only at the base of the
+                            plant. Avoid wetting the leaves.</li>
+                        <li><i data-lucide="droplet"></i> Apply fungicide spray (Mancozeb or Copper-based) within 24
+                            hours.</li>
+                    </ul>
+                </div>
+
+                <!-- 8. Fertilizer & 9. Soil Insights -->
+                <div class="split-rows">
+                    <div class="card glass-panel">
+                        <div class="section-title">
+                            <div class="icon-circle purple"><i data-lucide="flask-conical"></i></div>
+                            <h3>8. Fertilizer & Nutrition</h3>
+                        </div>
+                        <div class="grid-2-col">
+                            <div>
+                                <span class="label">Recommended:</span>
+                                <strong>Potassium-rich fertilizer, Neem Oil (Organic)</strong>
+                            </div>
+                            <div>
+                                <span class="label">Application:</span>
+                                <strong>Foliar Spray</strong>
+                            </div>
+                            <div>
+                                <span class="label">Best Time:</span>
+                                <strong>Late Evening</strong>
+                            </div>
+                            <div>
+                                <span class="label">Dosage:</span>
+                                <strong>2ml per Liter of water</strong>
+                            </div>
+                        </div>
+                        <div class="safety-note">
+                            <i data-lucide="info"></i> <strong>Safety Note:</strong> Do not mix chemical fungicides with
+                            organic bio-agents. Wait 7 days between applications.
+                        </div>
+                    </div>
+
+                    <div class="card glass-panel">
+                        <div class="section-title">
+                            <div class="icon-circle brown"><i data-lucide="mountain"></i></div>
+                            <h3>9. Soil & Environmental Insights</h3>
+                        </div>
+                        <div class="data-row">
+                            <span class="label">Soil Moisture Status:</span>
+                            <strong class="value text-warning">Excess / Waterlogged</strong>
+                        </div>
+                        <div class="indicators">
+                            <span class="label">Possible Causes:</span>
+                            <ul class="tag-list neutral">
+                                <li>Poor field drainage</li>
+                                <li>Over-irrigation during humid days</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10. Real-Life Farming & 11. Preventive -->
+            <div class="report-grid mt-gutter">
+                <div class="card glass-panel advice-card">
+                    <div class="section-title">
+                        <div class="icon-circle primary"><i data-lucide="users"></i></div>
+                        <h3>10. Real-Life Farming Advice</h3>
+                    </div>
+                    <ul class="bullet-list" id="res-real-life">
+                        <li><strong>Mulching:</strong> Apply dry straw around the base to prevent soil from splashing
+                            onto lower leaves when it rains.</li>
+                        <li><strong>Crop Rotation:</strong> Do not plant tomatoes, potatoes, or eggplants in this exact
+                            field next season. Plant beans or corn instead.</li>
+                        <li><strong>Spacing:</strong> Ensure 2–3 feet gap between plants to allow wind movement.</li>
+                    </ul>
+                </div>
+
+                <div class="card glass-panel advice-card">
+                    <div class="section-title">
+                        <div class="icon-circle blue"><i data-lucide="shield"></i></div>
+                        <h3>11. Preventive Suggestions</h3>
+                    </div>
+                    <ul class="bullet-list" id="res-preventive">
+                        <li><strong>For next season:</strong> Use disease-resistant hybrid seed varieties.</li>
+                        <li><strong>Early Warning Signs:</strong> Look for tiny brown dots on old, lower leaves right
+                            after heavy rains.</li>
+                        <li><strong>Best Practice:</strong> Disinfect pruning shears before moving to another plant.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 12. Smart AI Insights -->
+            <div class="card glass-panel ai-card mt-gutter ai-glow">
+                <div class="section-title">
+                    <div class="icon-circle ai-color"><i data-lucide="sparkles"></i></div>
+                    <h3>12. Smart AI Insights</h3>
+                </div>
+                <div class="ai-grid">
+                    <div class="ai-box">
+                        <span class="ai-label">14-Day Risk Prediction</span>
+                        <strong class="ai-value">High Risk of Field Spread</strong>
+                        <p>Current humidity levels strongly favor fungal spore multiplication. Immediate containment
+                            required.</p>
+                    </div>
+                    <div class="ai-box">
+                        <span class="ai-label">Advisory Priority</span>
+                        <strong class="ai-value text-danger">Immediate Action Required</strong>
+                        <p>Schedule your labor for pruning and spraying today.</p>
+                    </div>
+                    <div class="ai-box">
+                        <span class="ai-label">Sustainability Score</span>
+                        <strong class="ai-value">72 / 100 (Fair)</strong>
+                        <p>To improve score, switch to Neem-based sprays and enhance natural drainage trails.</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Error Modal -->
+    <div class="modal" id="error-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i data-lucide="alert-circle" class="text-danger"></i> Unclear Image</h3>
+                <button class="btn-icon" id="close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>We could not clearly detect the leaf or its issues.</p>
+                <div class="tips-box">
+                    <strong>Why clarity is important:</strong>
+                    <p>Our AI needs to see the exact patterns, spots, and colors on the leaf to give you correct
+                        treatment advice. A blurry image may lead to the wrong medicine suggestion.</p>
+                </div>
+                <ul>
+                    <li>Ensure the leaf is in focus (not blurry).</li>
+                    <li>Make sure there is enough daylight.</li>
+                    <li>Hold the camera steady and get close to the diseased area.</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="retry-btn">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invalid Image Modal -->
+    <div class="modal" id="invalid-image-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i data-lucide="x-circle" class="text-danger"></i> Invalid Image Detected</h3>
+                <button class="btn-icon" id="close-invalid-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Please upload only a clear crop or plant leaf image for analysis.</p>
+                <div class="tips-box">
+                    <strong>Examples of valid images:</strong>
+                    <ul>
+                        <li>Crop leaves (rice, wheat, maize, cotton, etc.)</li>
+                        <li>Plant leaves affected by disease or stress</li>
+                    </ul>
+                </div>
+                <p class="text-muted" style="margin-top: 16px; font-size: 0.9rem;">
+                    This system does not analyze human faces, objects, or non-agricultural images.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="retry-invalid-btn">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initialization Scripts -->
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
